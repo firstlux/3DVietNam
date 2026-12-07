@@ -676,19 +676,6 @@
     </div>
 
     <!-- =====================================================================
-         THANH ZOOM NHANH (QUICK FOCUS BAR) GÓC TRÊN PHẢI
-         ===================================================================== -->
-    <div id="quick-focus-bar" class="hidden md:flex fixed top-4 right-4 z-30 runeterra-hud rounded-lg p-1 items-center gap-1 transition-transform duration-300">
-        <span class="text-[10px] uppercase tracking-wider text-[#c8aa6e] px-2 font-semibold">Zoom nhanh:</span>
-        <button class="quick-focus-btn gold-btn h-7 px-2.5 rounded text-[11px] font-medium" data-focus="quang-ninh">Quảng Ninh</button>
-        <button class="quick-focus-btn gold-btn h-7 px-2.5 rounded text-[11px] font-medium" data-focus="quang-ngai">Quảng Ngãi</button>
-        <button class="quick-focus-btn gold-btn h-7 px-2.5 rounded text-[11px] font-medium" data-focus="da-nang">Đà Nẵng</button>
-        <button class="quick-focus-btn gold-btn h-7 px-2.5 rounded text-[11px] font-medium" data-focus="hoang-sa">Hoàng Sa</button>
-        <button class="quick-focus-btn gold-btn h-7 px-2.5 rounded text-[11px] font-medium" data-focus="truong-sa">Trường Sa</button>
-        <button class="quick-focus-btn gold-btn h-7 px-2 rounded text-[11px] font-medium" data-focus="reset">↺</button>
-    </div>
-
-    <!-- =====================================================================
          THANH ĐIỀU KHIỂN LỚP BẢN ĐỒ & CAMERA 3D GÓC DƯỚI PHẢI
          ===================================================================== -->
     <div id="bottom-controls" class="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-1.5 max-w-[calc(100vw-32px)] transition-transform duration-300">
@@ -2975,10 +2962,8 @@
 
         function updateBottomControlsOffset() {
             const controls = document.getElementById('bottom-controls');
-            const quickBar = document.getElementById('quick-focus-bar');
             const shift = (window.innerWidth > 768 && drawerEl.classList.contains('open')) ? 'translateX(-456px)' : 'translateX(0)';
             controls.style.transform = shift;
-            if (quickBar) quickBar.style.transform = shift;
         }
 
         /* =====================================================================
@@ -3252,23 +3237,6 @@
                 state.is3D = true;
                 state.rotate3D = Number(e.target.value);
                 apply3DTransform(true);
-            });
-
-            // Thanh Zoom Nhanh (Quick Focus Bar)
-            document.querySelectorAll('.quick-focus-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const target = btn.dataset.focus;
-                    if (target === 'reset') {
-                        closeDrawer();
-                        resetView();
-                    } else if (target === 'hoang-sa') {
-                        focusArchipelago('hoang-sa', 'da-nang');
-                    } else if (target === 'truong-sa') {
-                        focusArchipelago('truong-sa', 'khanh-hoa');
-                    } else {
-                        selectUnit(target);
-                    }
-                });
             });
 
             // Modal Phóng To Toàn Màn Hình
