@@ -260,41 +260,8 @@
         }
 
         /* =====================================================================
-           3B. KHUNG HÌNH ZOOM ĐẶT TO RA (ENLARGED ZOOM INSETS) & FULLSCREEN MODAL
+           3B. FULLSCREEN MODAL
            ===================================================================== */
-        .insets-hidden #insets-layer {
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.35s ease;
-        }
-
-        #insets-layer {
-            transition: opacity 0.35s ease;
-        }
-
-        .inset-card-group {
-            cursor: pointer;
-            transition: filter 0.25s ease;
-        }
-
-        .inset-card-group:hover {
-            filter: drop-shadow(0 0 14px rgba(240, 214, 148, 0.45));
-        }
-
-        .inset-card-group:hover .inset-frame-rect {
-            stroke: #fff3cf;
-            stroke-width: 1.8px;
-        }
-
-        .inset-leader-line {
-            fill: none;
-            stroke: rgba(240, 214, 148, 0.75);
-            stroke-width: 1.25px;
-            stroke-dasharray: 5 4;
-            vector-effect: non-scaling-stroke;
-            pointer-events: none;
-        }
-
         #fullscreen-closeup-modal {
             position: fixed;
             inset: 0;
@@ -559,8 +526,6 @@
                 <g id="terrain-3d-layer" pointer-events="none"></g>
                 <!-- Biển Đông & lớp phụ -->
                 <g id="archipelagos-layer"></g>
-                <!-- Khung Hình Zoom Đặt To Ra (Quảng Ninh, Quảng Ngãi, Hoàng Sa, Trường Sa) -->
-                <g id="insets-layer"></g>
                 <!-- Nhãn tên tỉnh & Biển Đông -->
                 <g id="labels-layer"></g>
             </g>
@@ -700,9 +665,6 @@
         <div class="flex flex-wrap items-center justify-end gap-1.5">
         <!-- Bật/Tắt các lớp bản đồ -->
         <div class="runeterra-hud rounded-lg p-1 flex items-center gap-1">
-            <button id="toggle-insets" class="gold-btn active-toggle h-8 px-2.5 rounded text-[11px] font-medium" title="Bật/Tắt các Khung Hình Zoom Phóng To (Quảng Ninh, Quảng Ngãi, Hoàng Sa, Trường Sa)">
-                Khung Zoom QN
-            </button>
             <button id="toggle-old-bounds" class="gold-btn active-toggle h-8 px-2.5 rounded text-[11px] font-medium" title="Hiển thị đường biên giới 63 tỉnh cũ nét đứt">
                 Ranh giới cũ (63)
             </button>
@@ -1937,7 +1899,6 @@
             showAtmo: true,
             showOldBounds: true,
             showLabels: true,
-            showInsets: true,
             showRelief: true,
             showContours: true,
             relief: null,
@@ -2041,7 +2002,6 @@
                 topojson.mesh(topo, obj, (a, b) => a !== b && a.properties.newId !== b.properties.newId));
             renderTerrain3D(projection);
             renderArchipelagos(projection);
-            renderEnlargedZoomInsets(state.features34, state.mapBounds);
             renderProvinceLabels(state.features34);
             renderSeaLabels(projection);
 
@@ -2252,41 +2212,6 @@
                     .attr('transform', `translate(${x0}, ${y0})`)
                     .on('click', (event) => { event.stopPropagation(); focusArchipelago(a.key, a.unitId); });
                 drawArchipelagoCard(g, x1 - x0, y1 - y0, a.title, a.subtitle, a.islands);
-            });
-        }
-
-        const INSETS = [
-            { id: 'quang-ninh', title: 'QUẢNG NINH', subtitle: 'Vịnh Hạ Long – Bái Tử Long', center: [110.9, 21.4], size: [2.6, 1.6] },
-            { id: 'quang-ngai', title: 'QUẢNG NGÃI', subtitle: 'Đảo Lý Sơn – Măng Đen', center: [112.6, 13.9], size: [2.2, 2.2] }
-        ];
-
-        function renderEnlargedZoomInsets(features34) {
-            const layer = d3.select('#insets-layer');
-            layer.selectAll('*').remove();
-            if (!state.projection) return;
-            INSETS.forEach(cfg => {
-                const feat = features34.find(f => f.id === cfg.id);
-                if (!feat) return;
-                const [[x0, y0], [x1, y1]] = degBox(state.projection, cfg.center, cfg.size);
-                const w = x1 - x0, h = y1 - y0;
-                state.insetBounds[cfg.id] = [[x0, y0], [x1, y1]];
-
-                const target = state.pathGen.centroid(feat);
-                layer.append('path').attr('class', 'inset-leader-line')
-                    .attr('d', `M ${x0} ${y0 + h / 2} L ${target[0]} ${target[1]}`);
-
-                const g = layer.append('g').attr('class', 'inset-card-group')
-                    .attr('transform', `translate(${x0}, ${y0})`)
-                    .on('click', (event) => { event.stopPropagation(); selectUnit(cfg.id); });
-                g.append('rect').attr('class', 'inset-frame-rect').attr('width', w).attr('height', h).attr('rx', 3)
-                    .attr('fill', 'rgba(4, 13, 23, 0.86)').attr('stroke', '#c8aa6e').attr('stroke-width', 1.1);
-                g.append('text').attr('x', 7).attr('y', 11).attr('fill', '#f0e6d2').attr('font-family', 'Cinzel, serif')
-                    .attr('font-size', 7.6).attr('font-weight', 700).attr('letter-spacing', 0.6).text(cfg.title);
-                g.append('text').attr('x', 7).attr('y', 19.5).attr('fill', '#c8aa6e').attr('font-size', 6.1).text(cfg.subtitle);
-                const proj = d3.geoMercator().fitExtent([[8, 26], [w - 8, h - 8]], feat);
-                g.append('path').attr('d', d3.geoPath(proj)(feat))
-                    .attr('fill', getUnitFillColor(feat.properties, state.mode))
-                    .attr('stroke', '#f7e5b7').attr('stroke-width', 0.9);
             });
         }
 
@@ -2978,9 +2903,6 @@
                 .transition().duration(350)
                 .attr('fill', d => getUnitFillColor(d.properties, mode));
 
-            if (state.features34.length && state.mapBounds) {
-                renderEnlargedZoomInsets(state.features34, state.mapBounds);
-            }
             if (state.selectedId) {
                 const u = state.unitMap.get(state.selectedId);
                 if (u) renderProvinceCloseUpSVG(document.getElementById('drawer-banner'), u, false);
@@ -3173,12 +3095,6 @@
             });
 
             // Các nút bật/tắt lớp bản đồ
-            document.getElementById('toggle-insets').addEventListener('click', (e) => {
-                state.showInsets = !state.showInsets;
-                e.currentTarget.classList.toggle('active-toggle', state.showInsets);
-                document.body.classList.toggle('insets-hidden', !state.showInsets);
-            });
-
             document.getElementById('toggle-old-bounds').addEventListener('click', (e) => {
                 state.showOldBounds = !state.showOldBounds;
                 e.currentTarget.classList.toggle('active-toggle', state.showOldBounds);
