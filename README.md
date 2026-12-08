@@ -17,7 +17,7 @@ Toàn bộ bản đồ nằm trong một file duy nhất: `index.html`.
 1. Tải kho về (nút **Code → Download ZIP**) hoặc `git clone`.
 2. Mở `index.html` bằng trình duyệt (Chrome, Edge, Firefox, Safari).
 
-Cần có mạng khi mở, vì trang tải Tailwind CSS, D3 và topojson-client từ CDN. Dữ liệu ranh giới tỉnh và dữ liệu độ cao đã được nhúng sẵn trong file.
+Cần có mạng khi mở, vì trang tải D3 và topojson-client từ CDN. Tailwind CSS đã được biên dịch sẵn và nhúng vào file (chạy lại `python3 tools/build_tailwind.py` nếu thêm class Tailwind mới). Dữ liệu ranh giới tỉnh và dữ liệu độ cao đã được nhúng sẵn trong file.
 
 ## Ghi chú về dữ liệu
 
